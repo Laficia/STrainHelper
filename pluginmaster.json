@@ -1,0 +1,32 @@
+[
+    {
+        "Author": "Laficia",
+        "Name": "【旧库停更】请换至 S车助手 独立订阅库",
+        "InternalName": "LaficiaRepoNotice",
+        "AssemblyVersion": "1.0.0.1",
+        "Punchline": "本源码仓库不直接提供安装订阅，请添加上方独立库链或统一主订阅库（无需安装此提示）",
+        "Description": "S车助手（STrainHelper）源码仓库根目录不发布可安装条目（无需安装本提示）。\n\n仅订阅 S车助手（独立单插件库链，不显示主库其他插件）：\nhttps://raw.githubusercontent.com/Laficia/DalamudPlugins/main/STrainHelper.json\n\n统一主订阅库（包含全部插件）：\nhttps://raw.githubusercontent.com/Laficia/DalamudPlugins/main/pluginmaster.json\n\n订阅步骤：\n1. 在卫月「设置 → 第三方插件库」添加任一上方地址，保存并刷新。\n2. 建议先停用 RankA/S Helper 或旧版 HuntHelperCN 后再启用 S车助手。",
+        "ApplicableVersion": "any",
+        "RepoUrl": "https://github.com/Laficia/DalamudPlugins",
+        "Tags": [
+            "旧库",
+            "迁移",
+            "Laficia",
+            "STrainHelper",
+            "S车助手",
+            "hhs"
+        ],
+        "DalamudApiLevel": 15,
+        "LoadRequiredState": 0,
+        "LoadSync": false,
+        "CanUnloadAsync": false,
+        "LoadPriority": 0,
+        "AcceptsFeedback": false,
+        "DownloadLinkInstall": "https://github.com/Laficia/DalamudPlugins/releases/download/notice-v1.0.0.1/LaficiaRepoNotice.zip",
+        "DownloadLinkUpdate": "https://github.com/Laficia/DalamudPlugins/releases/download/notice-v1.0.0.1/LaficiaRepoNotice.zip",
+        "DownloadLinkTesting": "https://github.com/Laficia/DalamudPlugins/releases/download/notice-v1.0.0.1/LaficiaRepoNotice.zip",
+        "LastUpdate": 1798196600,
+        "IsHide": false,
+        "IsTestingExclusive": false
+    }
+]

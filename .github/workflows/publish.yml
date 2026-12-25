@@ -1,0 +1,86 @@
+name: Publish CN release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: strain-release
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_BRANCH: main
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and stage release inputs
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          cp latest.zip SHA256SUMS.txt source.zip "$RUNNER_TEMP/"
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          entry = json.loads(Path("manifest.json").read_text(encoding="utf-8-sig"))
+          if not isinstance(entry, dict) or entry.get("InternalName") != "STrainHelper" or entry.get("DalamudApiLevel") != 15:
+              raise ValueError("Expected one STrainHelper manifest for API 15")
+          version = entry["AssemblyVersion"]
+          if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){3}", version):
+              raise ValueError("Invalid version")
+          repo = os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"]
+          download = f"{repo}/releases/download/v{version}/latest.zip"
+          if entry.get("RepoUrl") != repo or any(entry.get("DownloadLink" + field) != download for field in ("Install", "Update", "Testing")):
+              raise ValueError("Download links do not match the release")
+          with ZipFile("latest.zip") as archive:
+              package = json.loads(archive.read("STrainHelper.json"))
+              if archive.getinfo("STrainHelper.dll").file_size == 0 or any(
+                  entry[key] != package[key] for key in ("InternalName", "AssemblyVersion", "DalamudApiLevel", "Name")
+              ):
+                  raise ValueError("Release package and staged manifest differ")
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"VERSION={version}\n")
+          PY
+      - name: Publish reviewed source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin "$SOURCE_BRANCH"
+          staged_commit=$(git rev-parse HEAD)
+          git switch --detach FETCH_HEAD
+          python3 - <<'PY'
+          import os
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+
+          source_paths = {"Directory.Build.props", "HuntHelper.sln", "HuntHelper", "Images", "lib", "tests", "Translate"}
+          with ZipFile(Path(os.environ["RUNNER_TEMP"]) / "source.zip") as archive:
+              for entry in archive.infolist():
+                  path = PurePosixPath(entry.filename)
+                  if not path.parts or path.is_absolute() or ".." in path.parts or ".git" in path.parts:
+                      raise ValueError(f"Unsafe archive path: {entry.filename!r}")
+                  if path.parts[0] in source_paths:
+                      archive.extract(entry)
+          PY
+          git add -A -- Directory.Build.props HuntHelper.sln HuntHelper Images lib tests Translate
+          if ! git diff --cached --quiet; then
+            git merge-base --is-ancestor HEAD "$staged_commit"
+            git commit -m 'Update STrainHelper source'
+            git push origin "HEAD:$SOURCE_BRANCH"
+          fi
+      - name: Publish release assets
+        run: |
+          if gh release view "v$VERSION" --json tagName > /dev/null 2>&1; then
+            gh release download "v$VERSION" --pattern latest.zip --dir "$RUNNER_TEMP/published"
+            cmp "$RUNNER_TEMP/latest.zip" "$RUNNER_TEMP/published/latest.zip"
+          else
+            gh release create "v$VERSION" "$RUNNER_TEMP/latest.zip" "$RUNNER_TEMP/SHA256SUMS.txt" \
+              --title "STrainHelper $VERSION" --latest \
+              --notes "[安装与使用指南]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/HEAD/USER_GUIDE.zh-CN.md)" \
+              --target "$(git rev-parse HEAD)"
+          fi
+      - name: Show main catalog handoff
+        run: |
+          echo '核对 Release 附件后，将暂存的 `manifest.json` 交给 Laficia/DalamudPlugins 的 main 分支，更新 `plugins/STrainHelper/manifest.json` 并运行 `scripts/Sync-Feeds.ps1`。' >> "$GITHUB_STEP_SUMMARY"
