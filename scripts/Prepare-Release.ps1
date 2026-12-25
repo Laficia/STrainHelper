@@ -142,7 +142,7 @@ $releaseManifest = [ordered]@{}
 foreach ($property in $manifest.PSObject.Properties) {
     $releaseManifest[$property.Name] = $property.Value
 }
-$releaseManifest['Changelog'] = '纯绿色无自动化 S 车助手首发，保留 S 车录制/带车、雷达与点位中心，移除所有自动寻路、跨服与传送。'
+$releaseManifest['Changelog'] = ''
 $releaseManifest['RepoUrl'] = $repositoryUrl
 $releaseManifest['DownloadLinkInstall'] = $downloadUrl
 $releaseManifest['DownloadLinkUpdate'] = $downloadUrl

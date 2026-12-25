@@ -5,7 +5,7 @@
     <Authors>https://github.com/img02</Authors>
     <Company></Company>
     <Version>1.0.0.1</Version>
-    <Description>S车助手（S-Train Helper）：纯绿色无自动化 S 怪车头辅助，基于 img02/HuntHelper</Description>
+    <Description>S车助手，减轻车头负担，降低带车门槛。</Description>
     <Copyright></Copyright>
     <PackageProjectUrl>https://github.com/Laficia/STrainHelper</PackageProjectUrl>
   </PropertyGroup>
